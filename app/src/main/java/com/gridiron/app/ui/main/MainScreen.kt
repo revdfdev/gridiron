@@ -4,9 +4,7 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -16,11 +14,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -72,6 +68,7 @@ import com.gridiron.app.data.GridIronState
 import com.gridiron.app.data.PhoneMode
 import com.gridiron.app.ui.theme.GridIronTheme
 import com.gridiron.app.ui.theme.ThemeCatalog
+import com.gridiron.app.ui.theme.ThemeStudioDialog
 import kotlinx.coroutines.delay
 
 @Composable
@@ -189,6 +186,7 @@ fun MainScreen(
 ) {
     val gridIron = state.gridIron
     val lockedByKids = gridIron.activeMode == PhoneMode.KIDS && !state.isParentUnlockedInKids
+    var showThemeStudio by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -373,7 +371,7 @@ fun MainScreen(
                                 onOpenAccessibilitySettings = onOpenAccessibilitySettings,
                                 onOpenDndSettings = onOpenDndSettings,
                                 onShowGrayscaleHint = onShowGrayscaleHint,
-                                onSelectTheme = onSelectTheme,
+                                onOpenThemeStudio = { showThemeStudio = true },
                             )
                         }
                     }
@@ -422,9 +420,16 @@ fun MainScreen(
             onDismiss = onDismissAppPicker,
         )
     }
+
+    if (showThemeStudio) {
+        ThemeStudioDialog(
+            currentThemeId = gridIron.appThemeId,
+            onSelectTheme = onSelectTheme,
+            onDismiss = { showThemeStudio = false },
+        )
+    }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SettingsTabSection(
     state: MainUiState,
@@ -432,36 +437,28 @@ private fun SettingsTabSection(
     onOpenAccessibilitySettings: () -> Unit,
     onOpenDndSettings: () -> Unit,
     onShowGrayscaleHint: () -> Unit,
-    onSelectTheme: (String) -> Unit,
+    onOpenThemeStudio: () -> Unit,
 ) {
+    val activeThemeName = if (state.gridIron.appThemeId == ThemeCatalog.SYSTEM) {
+        "System Default"
+    } else {
+        ThemeCatalog.all.firstOrNull { it.id == state.gridIron.appThemeId }?.name ?: "GridIron Orange"
+    }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Theme", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = state.gridIron.appThemeId == ThemeCatalog.SYSTEM,
-                        onClick = { onSelectTheme(ThemeCatalog.SYSTEM) },
-                        label = { Text("System") },
-                    )
-                    ThemeCatalog.all.forEach { theme ->
-                        FilterChip(
-                            selected = state.gridIron.appThemeId == theme.id,
-                            onClick = { onSelectTheme(theme.id) },
-                            leadingIcon = {
-                                Box(
-                                    modifier = Modifier
-                                        .size(12.dp)
-                                        .background(theme.primary, CircleShape)
-                                )
-                            },
-                            label = { Text(theme.name) },
-                        )
-                    }
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Theme Studio", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = "Active: $activeThemeName (${ThemeCatalog.all.size} styles)",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedButton(onClick = onOpenThemeStudio, modifier = Modifier.fillMaxWidth()) {
+                    Text("Open Theme Studio")
                 }
             }
         }
