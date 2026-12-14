@@ -8,12 +8,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -33,6 +36,7 @@ import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -40,6 +44,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -189,45 +194,73 @@ fun MainScreen(
     var showThemeStudio by remember { mutableStateOf(false) }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.app_name)) },
-                actions = {
-                    if (!lockedByKids) {
-                        TextButton(onClick = onOpenSetPin) {
-                            Text(
-                                stringResource(
-                                    if (gridIron.hasPin) R.string.change_parent_pin else R.string.set_parent_pin
+            Column {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            fontWeight = FontWeight.Bold,
+                        )
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        titleContentColor = MaterialTheme.colorScheme.onSurface,
+                        actionIconContentColor = MaterialTheme.colorScheme.primary,
+                    ),
+                    windowInsets = WindowInsets.statusBars,
+                    actions = {
+                        if (!lockedByKids) {
+                            TextButton(onClick = onOpenSetPin) {
+                                Text(
+                                    stringResource(
+                                        if (gridIron.hasPin) R.string.change_parent_pin else R.string.set_parent_pin
+                                    )
                                 )
-                            )
+                            }
                         }
-                    }
-                },
-            )
+                    },
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            }
         },
         bottomBar = {
             if (!lockedByKids) {
-                NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ) {
-                    NavigationBarItem(
-                        selected = state.selectedTab == MainTab.MODES,
-                        onClick = { onSelectTab(MainTab.MODES) },
-                        icon = { Icon(painterResource(R.drawable.ic_nav_modes), contentDescription = null) },
-                        label = { Text(stringResource(R.string.tab_modes)) },
-                    )
-                    NavigationBarItem(
-                        selected = state.selectedTab == MainTab.RULES,
-                        onClick = { onSelectTab(MainTab.RULES) },
-                        icon = { Icon(painterResource(R.drawable.ic_nav_rules), contentDescription = null) },
-                        label = { Text(stringResource(R.string.tab_rules)) },
-                    )
-                    NavigationBarItem(
-                        selected = state.selectedTab == MainTab.SETTINGS,
-                        onClick = { onSelectTab(MainTab.SETTINGS) },
-                        icon = { Icon(painterResource(R.drawable.ic_nav_settings), contentDescription = null) },
-                        label = { Text(stringResource(R.string.tab_settings)) },
-                    )
+                Column {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                    ) {
+                        val navColors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        NavigationBarItem(
+                            selected = state.selectedTab == MainTab.MODES,
+                            onClick = { onSelectTab(MainTab.MODES) },
+                            icon = { Icon(painterResource(R.drawable.ic_nav_modes), contentDescription = null) },
+                            label = { Text(stringResource(R.string.tab_modes)) },
+                            colors = navColors,
+                        )
+                        NavigationBarItem(
+                            selected = state.selectedTab == MainTab.RULES,
+                            onClick = { onSelectTab(MainTab.RULES) },
+                            icon = { Icon(painterResource(R.drawable.ic_nav_rules), contentDescription = null) },
+                            label = { Text(stringResource(R.string.tab_rules)) },
+                            colors = navColors,
+                        )
+                        NavigationBarItem(
+                            selected = state.selectedTab == MainTab.SETTINGS,
+                            onClick = { onSelectTab(MainTab.SETTINGS) },
+                            icon = { Icon(painterResource(R.drawable.ic_nav_settings), contentDescription = null) },
+                            label = { Text(stringResource(R.string.tab_settings)) },
+                            colors = navColors,
+                        )
+                    }
                 }
             }
         },
@@ -235,8 +268,8 @@ fun MainScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 16.dp),
+                .padding(padding),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (state.feedbackMessage != null) {
