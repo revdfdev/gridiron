@@ -140,6 +140,12 @@ class ModeStateStore(
         return updated
     }
 
+    fun setTheme(themeId: String): GridIronState {
+        val updated = storage.loadState().copy(appThemeId = themeId)
+        storage.saveState(updated)
+        return updated
+    }
+
     private fun normalizeKeywords(keywords: Set<String>): Set<String> =
         keywords.mapNotNull { it.trim().lowercase().takeIf(String::isNotEmpty) }.toSet()
 }

@@ -11,6 +11,7 @@ class SharedPrefsStateStorage(context: Context) : StateStorage {
     override fun loadState(): GridIronState {
         val activeMode = enumOrDefault(prefs.getString(KEY_ACTIVE_MODE, null), PhoneMode.NORMAL)
         val pinHash = prefs.getString(KEY_PIN_HASH, null)
+        val appThemeId = prefs.getString(KEY_APP_THEME_ID, "system") ?: "system"
         val kidsEndsAt = prefs.getLong(KEY_KIDS_ENDS_AT, -1L).takeIf { it > 0L }
         val hardcoreEndsAt = prefs.getLong(KEY_HARDCORE_ENDS_AT, -1L).takeIf { it > 0L }
 
@@ -51,6 +52,7 @@ class SharedPrefsStateStorage(context: Context) : StateStorage {
         return GridIronState(
             activeMode = activeMode,
             hasPin = !pinHash.isNullOrBlank(),
+            appThemeId = appThemeId,
             kidsSessionEndsAtMs = kidsEndsAt,
             hardcoreLockEndsAtMs = hardcoreEndsAt,
             kidsRules = kidsRules,
@@ -62,6 +64,7 @@ class SharedPrefsStateStorage(context: Context) : StateStorage {
     override fun saveState(state: GridIronState) {
         prefs.edit {
             putString(KEY_ACTIVE_MODE, state.activeMode.name)
+            putString(KEY_APP_THEME_ID, state.appThemeId)
             putLong(KEY_KIDS_ENDS_AT, state.kidsSessionEndsAtMs ?: -1L)
             putLong(KEY_HARDCORE_ENDS_AT, state.hardcoreLockEndsAtMs ?: -1L)
 
@@ -111,6 +114,7 @@ class SharedPrefsStateStorage(context: Context) : StateStorage {
 
         private const val KEY_ACTIVE_MODE = "active_mode"
         private const val KEY_PIN_HASH = "pin_hash"
+        private const val KEY_APP_THEME_ID = "app_theme_id"
         private const val KEY_KIDS_ENDS_AT = "kids_ends_at"
         private const val KEY_HARDCORE_ENDS_AT = "hardcore_ends_at"
 

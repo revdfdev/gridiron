@@ -63,6 +63,10 @@ class GridIronRepository private constructor(context: Context) {
         _state.value = store.updateHardcoreRules(transform)
     }
 
+    fun setTheme(themeId: String) = synchronized(lock) {
+        _state.value = store.setTheme(themeId)
+    }
+
     fun expireHardcoreIfDue(nowMs: Long = System.currentTimeMillis()): GridIronState = synchronized(lock) {
         val current = store.currentState()
         val endsAt = current.hardcoreLockEndsAtMs

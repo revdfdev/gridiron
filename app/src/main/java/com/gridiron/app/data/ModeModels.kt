@@ -53,6 +53,7 @@ data class HardcoreRuleConfig(
 data class GridIronState(
     val activeMode: PhoneMode = PhoneMode.NORMAL,
     val hasPin: Boolean = false,
+    val appThemeId: String = "system",
     val kidsSessionEndsAtMs: Long? = null,
     val hardcoreLockEndsAtMs: Long? = null,
     val kidsRules: KidsRuleConfig = KidsRuleConfig(),

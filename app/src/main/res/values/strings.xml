@@ -72,6 +72,9 @@
     <string name="preset_kids_essentials">Reset Kids Essentials</string>
     <string name="preset_add_social">Add Social Media</string>
     <string name="switch_to_normal">Switch to Normal</string>
+    <string name="tab_modes">Modes</string>
+    <string name="tab_rules">Rules</string>
+    <string name="tab_settings">Settings</string>
     <string name="done">Done</string>
     <string name="search_apps">Search apps</string>
     <string name="loading_apps">Loading installed apps…</string>

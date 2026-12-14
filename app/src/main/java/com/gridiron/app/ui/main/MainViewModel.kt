@@ -30,6 +30,12 @@ import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 
+enum class MainTab {
+    MODES,
+    RULES,
+    SETTINGS,
+}
+
 data class InstalledAppInfo(
     val packageName: String,
     val label: String,
@@ -37,6 +43,7 @@ data class InstalledAppInfo(
 
 data class MainUiState(
     val gridIron: GridIronState = GridIronState(),
+    val selectedTab: MainTab = MainTab.MODES,
     val isAccessibilityEnabled: Boolean = false,
     val hasNotificationPolicyAccess: Boolean = false,
     val hasWriteSecureSettings: Boolean = false,
@@ -99,6 +106,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearFeedback() {
         _uiState.update { it.copy(feedbackMessage = null) }
+    }
+
+    fun selectTab(tab: MainTab) {
+        _uiState.update { it.copy(selectedTab = tab) }
     }
 
     fun selectEditorMode(mode: PhoneMode) {
@@ -404,6 +415,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setHardcoreGrayscale(enabled: Boolean) {
         repository.updateHardcoreRules { it.copy(enableGrayscale = enabled) }
         SystemEffectsController.syncForState(getApplication(), repository.currentState())
+    }
+
+    fun setTheme(themeId: String) {
+        repository.setTheme(themeId)
     }
 
     private fun toggleSet(source: Set<String>, item: String): Set<String> =

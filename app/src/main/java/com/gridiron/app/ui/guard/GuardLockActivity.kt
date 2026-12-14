@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.gridiron.app.R
+import com.gridiron.app.data.GridIronRepository
 import com.gridiron.app.data.PhoneMode
 import com.gridiron.app.ui.main.MainActivity
 import com.gridiron.app.ui.theme.GridIronTheme
@@ -35,9 +36,10 @@ class GuardLockActivity : ComponentActivity() {
         val modeName = intent.getStringExtra(EXTRA_MODE)
         val mode = PhoneMode.entries.firstOrNull { it.name == modeName } ?: PhoneMode.BUSY
         val expired = intent.getBooleanExtra(EXTRA_EXPIRED, false)
+        val themeId = GridIronRepository.getInstance(applicationContext).currentState().appThemeId
 
         setContent {
-            GridIronTheme {
+            GridIronTheme(themeId = themeId) {
                 Scaffold { padding ->
                     Column(
                         modifier = Modifier

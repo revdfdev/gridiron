@@ -4,7 +4,9 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -14,9 +16,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -28,8 +32,11 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -47,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -63,6 +71,7 @@ import com.gridiron.app.data.AppFilterMode
 import com.gridiron.app.data.GridIronState
 import com.gridiron.app.data.PhoneMode
 import com.gridiron.app.ui.theme.GridIronTheme
+import com.gridiron.app.ui.theme.ThemeCatalog
 import kotlinx.coroutines.delay
 
 @Composable
@@ -84,6 +93,7 @@ fun MainRoute(model: MainViewModel = viewModel()) {
             context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
         },
         onShowGrayscaleHint = model::showGrayscaleHint,
+        onSelectTab = model::selectTab,
         onSwitchMode = model::requestModeSwitch,
         onSelectEditorMode = model::selectEditorMode,
         onUnlockWithPin = model::submitUnlockPin,
@@ -114,6 +124,7 @@ fun MainRoute(model: MainViewModel = viewModel()) {
         onSetBusyDnd = model::setBusyDnd,
         onSetHardcoreDnd = model::setHardcoreDnd,
         onSetHardcoreGrayscale = model::setHardcoreGrayscale,
+        onSelectTheme = model::setTheme,
         onClearFeedback = model::clearFeedback,
     )
 }
@@ -148,6 +159,7 @@ fun MainScreen(
     onOpenAccessibilitySettings: () -> Unit = {},
     onOpenDndSettings: () -> Unit = {},
     onShowGrayscaleHint: () -> Unit = {},
+    onSelectTab: (MainTab) -> Unit = {},
     onSwitchMode: (PhoneMode) -> Unit = {},
     onSelectEditorMode: (PhoneMode) -> Unit = {},
     onUnlockWithPin: (String) -> Unit = {},
@@ -172,6 +184,7 @@ fun MainScreen(
     onSetBusyDnd: (Boolean) -> Unit = {},
     onSetHardcoreDnd: (Boolean) -> Unit = {},
     onSetHardcoreGrayscale: (Boolean) -> Unit = {},
+    onSelectTheme: (String) -> Unit = {},
     onClearFeedback: () -> Unit = {},
 ) {
     val gridIron = state.gridIron
@@ -194,6 +207,32 @@ fun MainScreen(
                 },
             )
         },
+        bottomBar = {
+            if (!lockedByKids) {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                ) {
+                    NavigationBarItem(
+                        selected = state.selectedTab == MainTab.MODES,
+                        onClick = { onSelectTab(MainTab.MODES) },
+                        icon = { Icon(painterResource(R.drawable.ic_nav_modes), contentDescription = null) },
+                        label = { Text(stringResource(R.string.tab_modes)) },
+                    )
+                    NavigationBarItem(
+                        selected = state.selectedTab == MainTab.RULES,
+                        onClick = { onSelectTab(MainTab.RULES) },
+                        icon = { Icon(painterResource(R.drawable.ic_nav_rules), contentDescription = null) },
+                        label = { Text(stringResource(R.string.tab_rules)) },
+                    )
+                    NavigationBarItem(
+                        selected = state.selectedTab == MainTab.SETTINGS,
+                        onClick = { onSelectTab(MainTab.SETTINGS) },
+                        icon = { Icon(painterResource(R.drawable.ic_nav_settings), contentDescription = null) },
+                        label = { Text(stringResource(R.string.tab_settings)) },
+                    )
+                }
+            }
+        },
     ) { padding ->
         LazyColumn(
             modifier = Modifier
@@ -202,26 +241,6 @@ fun MainScreen(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item {
-                ActiveModeBanner(
-                    gridIron = gridIron,
-                    onSwitchToNormal = { onSwitchMode(PhoneMode.NORMAL) },
-                )
-            }
-
-            if (!lockedByKids) {
-                item {
-                    PermissionHealthRow(
-                        guardOn = state.isAccessibilityEnabled,
-                        dndOn = state.hasNotificationPolicyAccess,
-                        grayscaleOn = state.hasWriteSecureSettings,
-                        onGuardClick = onOpenAccessibilitySettings,
-                        onDndClick = onOpenDndSettings,
-                        onGrayscaleClick = onShowGrayscaleHint,
-                    )
-                }
-            }
-
             if (state.feedbackMessage != null) {
                 item {
                     FeedbackBanner(message = state.feedbackMessage, onDismiss = onClearFeedback)
@@ -230,6 +249,12 @@ fun MainScreen(
 
             if (lockedByKids) {
                 item {
+                    ActiveModeBanner(
+                        gridIron = gridIron,
+                        onSwitchToNormal = { onSwitchMode(PhoneMode.NORMAL) },
+                    )
+                }
+                item {
                     KidsPinGateCard(
                         isBiometricAvailable = state.isBiometricAvailable,
                         onUnlock = onUnlockWithPin,
@@ -237,88 +262,120 @@ fun MainScreen(
                     )
                 }
             } else {
-                item {
-                    ModeSwitcherSection(
-                        gridIron = gridIron,
-                        onSelectMode = onSwitchMode,
-                    )
-                }
-
-                item {
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                    Text(
-                        text = stringResource(R.string.configure_rules_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
-
-                item {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(PhoneMode.KIDS, PhoneMode.BUSY, PhoneMode.HARDCORE).forEach { mode ->
-                            FilterChip(
-                                selected = state.selectedEditorMode == mode,
-                                onClick = { onSelectEditorMode(mode) },
-                                label = { Text(modeLabel(mode)) },
+                when (state.selectedTab) {
+                    MainTab.MODES -> {
+                        item {
+                            ActiveModeBanner(
+                                gridIron = gridIron,
+                                onSwitchToNormal = { onSwitchMode(PhoneMode.NORMAL) },
+                            )
+                        }
+                        item {
+                            PermissionHealthRow(
+                                guardOn = state.isAccessibilityEnabled,
+                                dndOn = state.hasNotificationPolicyAccess,
+                                grayscaleOn = state.hasWriteSecureSettings,
+                                onGuardClick = onOpenAccessibilitySettings,
+                                onDndClick = onOpenDndSettings,
+                                onGrayscaleClick = onShowGrayscaleHint,
+                            )
+                        }
+                        item {
+                            ModeSwitcherSection(
+                                gridIron = gridIron,
+                                onSelectMode = onSwitchMode,
                             )
                         }
                     }
-                }
 
-                item {
-                    when (state.selectedEditorMode) {
-                        PhoneMode.KIDS -> KidsRuleEditor(
-                            gridIron = gridIron,
-                            onOpenAppPicker = { onOpenAppPicker(PhoneMode.KIDS) },
-                            onSetFilterMode = onSetKidsFilterMode,
-                            onSetTimer = onSetKidsTimer,
-                            onUpdateYoutubeGuard = onUpdateYoutubeGuard,
-                            onSetIncognito = onSetKidsIncognito,
-                            onAddKeyword = { onAddKeyword(PhoneMode.KIDS, it) },
-                            onRemoveKeyword = { onRemoveKeyword(PhoneMode.KIDS, it) },
-                            onApplyPreset = onApplyKidsPreset,
-                        )
-                        PhoneMode.BUSY -> AdultRuleEditor(
-                            mode = PhoneMode.BUSY,
-                            blockedCount = gridIron.busyRules.blockedPackages.size,
-                            blockShorts = gridIron.busyRules.blockShorts,
-                            keywords = gridIron.busyRules.blockedKeywords,
-                            lockDurationMinutes = null,
-                            enableDnd = gridIron.busyRules.enableDnd,
-                            enableGrayscale = null,
-                            hasDndAccess = state.hasNotificationPolicyAccess,
-                            hasSecureSettings = state.hasWriteSecureSettings,
-                            onOpenAppPicker = { onOpenAppPicker(PhoneMode.BUSY) },
-                            onSetBlockShorts = { onSetAdultBlockShorts(PhoneMode.BUSY, it) },
-                            onAddKeyword = { onAddKeyword(PhoneMode.BUSY, it) },
-                            onRemoveKeyword = { onRemoveKeyword(PhoneMode.BUSY, it) },
-                            onSetDuration = {},
-                            onSetDnd = onSetBusyDnd,
-                            onSetGrayscale = {},
-                            onOpenDndSettings = onOpenDndSettings,
-                            onApplySocialPreset = { onApplySocialPreset(PhoneMode.BUSY) },
-                        )
-                        PhoneMode.HARDCORE -> AdultRuleEditor(
-                            mode = PhoneMode.HARDCORE,
-                            blockedCount = gridIron.hardcoreRules.blockedPackages.size,
-                            blockShorts = gridIron.hardcoreRules.blockShorts,
-                            keywords = gridIron.hardcoreRules.blockedKeywords,
-                            lockDurationMinutes = gridIron.hardcoreRules.lockDurationMinutes,
-                            enableDnd = gridIron.hardcoreRules.enableDnd,
-                            enableGrayscale = gridIron.hardcoreRules.enableGrayscale,
-                            hasDndAccess = state.hasNotificationPolicyAccess,
-                            hasSecureSettings = state.hasWriteSecureSettings,
-                            onOpenAppPicker = { onOpenAppPicker(PhoneMode.HARDCORE) },
-                            onSetBlockShorts = { onSetAdultBlockShorts(PhoneMode.HARDCORE, it) },
-                            onAddKeyword = { onAddKeyword(PhoneMode.HARDCORE, it) },
-                            onRemoveKeyword = { onRemoveKeyword(PhoneMode.HARDCORE, it) },
-                            onSetDuration = onSetHardcoreDuration,
-                            onSetDnd = onSetHardcoreDnd,
-                            onSetGrayscale = onSetHardcoreGrayscale,
-                            onOpenDndSettings = onOpenDndSettings,
-                            onApplySocialPreset = { onApplySocialPreset(PhoneMode.HARDCORE) },
-                        )
-                        PhoneMode.NORMAL -> Unit
+                    MainTab.RULES -> {
+                        item {
+                            Text(
+                                text = stringResource(R.string.configure_rules_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        item {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf(PhoneMode.KIDS, PhoneMode.BUSY, PhoneMode.HARDCORE).forEach { mode ->
+                                    FilterChip(
+                                        selected = state.selectedEditorMode == mode,
+                                        onClick = { onSelectEditorMode(mode) },
+                                        label = { Text(modeLabel(mode)) },
+                                    )
+                                }
+                            }
+                        }
+                        item {
+                            when (state.selectedEditorMode) {
+                                PhoneMode.KIDS -> KidsRuleEditor(
+                                    gridIron = gridIron,
+                                    onOpenAppPicker = { onOpenAppPicker(PhoneMode.KIDS) },
+                                    onSetFilterMode = onSetKidsFilterMode,
+                                    onSetTimer = onSetKidsTimer,
+                                    onUpdateYoutubeGuard = onUpdateYoutubeGuard,
+                                    onSetIncognito = onSetKidsIncognito,
+                                    onAddKeyword = { onAddKeyword(PhoneMode.KIDS, it) },
+                                    onRemoveKeyword = { onRemoveKeyword(PhoneMode.KIDS, it) },
+                                    onApplyPreset = onApplyKidsPreset,
+                                )
+                                PhoneMode.BUSY -> AdultRuleEditor(
+                                    mode = PhoneMode.BUSY,
+                                    blockedCount = gridIron.busyRules.blockedPackages.size,
+                                    blockShorts = gridIron.busyRules.blockShorts,
+                                    keywords = gridIron.busyRules.blockedKeywords,
+                                    lockDurationMinutes = null,
+                                    enableDnd = gridIron.busyRules.enableDnd,
+                                    enableGrayscale = null,
+                                    hasDndAccess = state.hasNotificationPolicyAccess,
+                                    hasSecureSettings = state.hasWriteSecureSettings,
+                                    onOpenAppPicker = { onOpenAppPicker(PhoneMode.BUSY) },
+                                    onSetBlockShorts = { onSetAdultBlockShorts(PhoneMode.BUSY, it) },
+                                    onAddKeyword = { onAddKeyword(PhoneMode.BUSY, it) },
+                                    onRemoveKeyword = { onRemoveKeyword(PhoneMode.BUSY, it) },
+                                    onSetDuration = {},
+                                    onSetDnd = onSetBusyDnd,
+                                    onSetGrayscale = {},
+                                    onOpenDndSettings = onOpenDndSettings,
+                                    onApplySocialPreset = { onApplySocialPreset(PhoneMode.BUSY) },
+                                )
+                                PhoneMode.HARDCORE -> AdultRuleEditor(
+                                    mode = PhoneMode.HARDCORE,
+                                    blockedCount = gridIron.hardcoreRules.blockedPackages.size,
+                                    blockShorts = gridIron.hardcoreRules.blockShorts,
+                                    keywords = gridIron.hardcoreRules.blockedKeywords,
+                                    lockDurationMinutes = gridIron.hardcoreRules.lockDurationMinutes,
+                                    enableDnd = gridIron.hardcoreRules.enableDnd,
+                                    enableGrayscale = gridIron.hardcoreRules.enableGrayscale,
+                                    hasDndAccess = state.hasNotificationPolicyAccess,
+                                    hasSecureSettings = state.hasWriteSecureSettings,
+                                    onOpenAppPicker = { onOpenAppPicker(PhoneMode.HARDCORE) },
+                                    onSetBlockShorts = { onSetAdultBlockShorts(PhoneMode.HARDCORE, it) },
+                                    onAddKeyword = { onAddKeyword(PhoneMode.HARDCORE, it) },
+                                    onRemoveKeyword = { onRemoveKeyword(PhoneMode.HARDCORE, it) },
+                                    onSetDuration = onSetHardcoreDuration,
+                                    onSetDnd = onSetHardcoreDnd,
+                                    onSetGrayscale = onSetHardcoreGrayscale,
+                                    onOpenDndSettings = onOpenDndSettings,
+                                    onApplySocialPreset = { onApplySocialPreset(PhoneMode.HARDCORE) },
+                                )
+                                PhoneMode.NORMAL -> Unit
+                            }
+                        }
+                    }
+
+                    MainTab.SETTINGS -> {
+                        item {
+                            SettingsTabSection(
+                                state = state,
+                                onOpenSetPin = onOpenSetPin,
+                                onOpenAccessibilitySettings = onOpenAccessibilitySettings,
+                                onOpenDndSettings = onOpenDndSettings,
+                                onShowGrayscaleHint = onShowGrayscaleHint,
+                                onSelectTheme = onSelectTheme,
+                            )
+                        }
                     }
                 }
             }
@@ -364,6 +421,107 @@ fun MainScreen(
             onToggle = { pkg -> onToggleApp(pickerMode, pkg) },
             onDismiss = onDismissAppPicker,
         )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SettingsTabSection(
+    state: MainUiState,
+    onOpenSetPin: () -> Unit,
+    onOpenAccessibilitySettings: () -> Unit,
+    onOpenDndSettings: () -> Unit,
+    onShowGrayscaleHint: () -> Unit,
+    onSelectTheme: (String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Theme", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = state.gridIron.appThemeId == ThemeCatalog.SYSTEM,
+                        onClick = { onSelectTheme(ThemeCatalog.SYSTEM) },
+                        label = { Text("System") },
+                    )
+                    ThemeCatalog.all.forEach { theme ->
+                        FilterChip(
+                            selected = state.gridIron.appThemeId == theme.id,
+                            onClick = { onSelectTheme(theme.id) },
+                            leadingIcon = {
+                                Box(
+                                    modifier = Modifier
+                                        .size(12.dp)
+                                        .background(theme.primary, CircleShape)
+                                )
+                            },
+                            label = { Text(theme.name) },
+                        )
+                    }
+                }
+            }
+        }
+
+        Card(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Parent Security", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = if (state.gridIron.hasPin) "Parent PIN is configured." else "No Parent PIN set yet.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = if (state.isBiometricAvailable) "Fingerprint unlock is available." else "Fingerprint unlock unavailable on this device.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedButton(onClick = onOpenSetPin, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(if (state.gridIron.hasPin) R.string.change_parent_pin else R.string.set_parent_pin))
+                }
+            }
+        }
+
+        Card(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Permissions & System", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                OutlinedButton(onClick = onOpenAccessibilitySettings, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (state.isAccessibilityEnabled) "GridIron Guard: Enabled" else "Enable GridIron Guard")
+                }
+                OutlinedButton(onClick = onOpenDndSettings, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (state.hasNotificationPolicyAccess) "Do Not Disturb Access: Granted" else "Grant Do Not Disturb Access")
+                }
+                OutlinedButton(onClick = onShowGrayscaleHint, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (state.hasWriteSecureSettings) "Grayscale Permission: Granted" else "Grayscale Setup (ADB)")
+                }
+            }
+        }
+
+        Card(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Offline Privacy", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = "GridIron has no INTERNET permission, no accounts, and stores all rules locally on this phone.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }
 

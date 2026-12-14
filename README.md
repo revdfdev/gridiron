@@ -12,12 +12,12 @@ Hand your phone to your kids without a childish "Kids Mode" launcher. Keep your 
 
 ## Four Modes, One Tap
 
-| Mode | Made for | What it does |
-|---|---|---|
-| **Normal** | Everyday adult use | Turns off all blockers, Do Not Disturb, and grayscale, restoring your previous phone state. |
-| **Kids** | Under-16 children | Keeps the normal launcher and normal apps while silently bouncing back from Play Store, Settings, Package Installer, YouTube Settings/Account/Shorts, and browser Incognito/keywords. Requires Parent PIN or fingerprint to exit or edit rules. |
-| **Busy / Office** | Work & study | Pauses distracting apps, Shorts, and keywords with optional Do Not Disturb. |
-| **Hardcore** | Deep focus | Strict distraction blocking, full-screen hardware grayscale, Do Not Disturb, and a timed lock until the session ends. |
+| Mode                    | Made for           | What it does                                                                                                                                                                                                                                    |
+| ----------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Normal**        | Everyday adult use | Turns off all blockers, Do Not Disturb, and grayscale, restoring your previous phone state.                                                                                                                                                     |
+| **Kids**          | Under-16 children  | Keeps the normal launcher and normal apps while silently bouncing back from Play Store, Settings, Package Installer, YouTube Settings/Account/Shorts, and browser Incognito/keywords. Requires Parent PIN or fingerprint to exit or edit rules. |
+| **Busy / Office** | Work & study       | Pauses distracting apps, Shorts, and keywords with optional Do Not Disturb.                                                                                                                                                                     |
+| **Hardcore**      | Deep focus         | Strict distraction blocking, full-screen hardware grayscale, Do Not Disturb, and a timed lock until the session ends.                                                                                                                           |
 
 ## Why GridIron
 
