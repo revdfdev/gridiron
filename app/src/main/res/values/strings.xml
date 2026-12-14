@@ -1,0 +1,79 @@
+<resources>
+    <string name="app_name">GridIron</string>
+    <string name="tile_label">GridIron Mode</string>
+    <string name="accessibility_service_label">GridIron Guard</string>
+    <string name="accessibility_service_description">Keeps GridIron active modes enforced offline by blocking restricted apps and in app settings or short video feeds.</string>
+
+    <string name="mode_normal">Normal</string>
+    <string name="mode_busy">Busy / Office</string>
+    <string name="mode_hardcore">Hardcore</string>
+    <string name="mode_kids">Kids</string>
+
+    <string name="mode_normal_desc">Full access for everyday adult use.</string>
+    <string name="mode_busy_desc">Blocks work distractions with optional Do Not Disturb.</string>
+    <string name="mode_hardcore_desc">Full grayscale, Do Not Disturb, and strict lock until timer ends.</string>
+    <string name="mode_kids_desc">Silent app and content guard behind your Parent PIN.</string>
+
+    <string name="guard_off_title">GridIron Guard is off</string>
+    <string name="guard_off_body">Turn on Accessibility permission so GridIron can enforce modes silently.</string>
+    <string name="enable_guard">Enable Guard</string>
+    <string name="guard_active">Guard active</string>
+
+    <string name="parent_pin_required">Parent PIN required</string>
+    <string name="set_parent_pin">Set Parent PIN</string>
+    <string name="change_parent_pin">Change PIN</string>
+    <string name="pin_hint">4 to 8 digits</string>
+    <string name="unlock">Unlock</string>
+    <string name="save_pin">Save PIN</string>
+    <string name="cancel">Cancel</string>
+    <string name="invalid_pin">Incorrect PIN. Try again.</string>
+    <string name="invalid_pin_format">PIN must be 4 to 8 digits.</string>
+    <string name="pin_needed_for_kids">Set a Parent PIN before starting Kids Mode.</string>
+    <string name="hardcore_locked_msg">Hardcore lock is active until %s.</string>
+
+    <string name="kids_locked_banner">Kids Mode is active. Enter your Parent PIN to switch modes or edit rules.</string>
+
+    <string name="configure_rules_title">Mode Rules</string>
+    <string name="app_control">App Control</string>
+    <string name="content_control">Content Control</string>
+    <string name="blocklist_mode">Block selected apps</string>
+    <string name="allowlist_mode">Allow only selected apps</string>
+    <string name="select_apps">Choose Apps (%d)</string>
+    <string name="yt_block_settings">Block YouTube Settings</string>
+    <string name="yt_block_account">Block YouTube Account and Incognito</string>
+    <string name="yt_block_shorts">Block YouTube Shorts</string>
+    <string name="yt_block_comments">Block YouTube Comments</string>
+    <string name="yt_block_search">Block YouTube Search</string>
+    <string name="web_block_incognito">Block Browser Incognito</string>
+    <string name="blocked_keywords_label">Blocked web keywords or domains</string>
+    <string name="add_keyword_hint">Add keyword or domain</string>
+    <string name="add">Add</string>
+    <string name="session_timer_label">Session timer</string>
+    <string name="timer_unlimited">Until PIN</string>
+    <string name="timer_minutes">%d min</string>
+
+    <string name="session_ended_title">Session ended</string>
+    <string name="session_ended_body">Time is up. Hand the phone back to unlock with the Parent PIN.</string>
+    <string name="blocked_in_mode_title">Blocked in %s Mode</string>
+    <string name="blocked_in_mode_body">This app or site is paused while this mode is active.</string>
+    <string name="go_home">Go Home</string>
+    <string name="open_gridiron">Open GridIron</string>
+    <string name="enable_dnd">Disable notifications (Do Not Disturb)</string>
+    <string name="enable_grayscale">Full grayscale screen</string>
+    <string name="grant_dnd_access">Grant Do Not Disturb access</string>
+    <string name="grayscale_adb_hint">Grayscale needs WRITE_SECURE_SETTINGS via ADB: adb shell pm grant com.gridiron.app android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="unlock_with_fingerprint">Unlock with Fingerprint</string>
+    <string name="biometric_prompt_title">Parent Verification</string>
+    <string name="biometric_prompt_subtitle">Confirm your fingerprint to unlock Kids Mode</string>
+    <string name="biometric_prompt_cancel">Use PIN</string>
+    <string name="perm_guard">Guard</string>
+    <string name="perm_dnd">DND</string>
+    <string name="perm_grayscale">Grayscale</string>
+    <string name="preset_kids_essentials">Reset Kids Essentials</string>
+    <string name="preset_add_social">Add Social Media</string>
+    <string name="switch_to_normal">Switch to Normal</string>
+    <string name="done">Done</string>
+    <string name="search_apps">Search apps</string>
+    <string name="loading_apps">Loading installed apps…</string>
+    <string name="no_apps_found">No matching apps found.</string>
+</resources>
